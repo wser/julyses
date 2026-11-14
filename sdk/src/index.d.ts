@@ -1,7 +1,7 @@
 export type Bytes = Uint8Array;
 export interface StreamCipherHandle { encrypt(input: {data: Bytes; sequence: number; context: string}): Promise<Bytes> | Bytes; decrypt(input: {envelope: Bytes; sequence: number; context: string}): Promise<Bytes> | Bytes; close(): Promise<void> | void; }
 export const JULYSES_API_VERSION: '1.0';
-export const JULYSES_MODULE_VERSION: '0.9.1';
+export const JULYSES_MODULE_VERSION: '0.9.2';
 export interface OpaqueKeyHandle { readonly aesKey?: CryptoKey; readonly hkdfKey?: CryptoKey; readonly [key: string]: unknown; }
 export interface CryptoProvider {
   createStream?(input: {secret: Bytes; streamId: Bytes; contextPrefix: string}): Promise<StreamCipherHandle> | StreamCipherHandle;

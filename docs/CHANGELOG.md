@@ -58,3 +58,11 @@ Rust compilation and tests have not been executed in the authoring environment; 
 - Added explicit SDK syntax validation and package-version assertion.
 - Updated the local Rust test script to match the strict CI gate.
 - No cryptographic protocol or key-management behavior is intentionally changed in this test-readiness release.
+
+## v0.9.2 — CI remediation candidate
+
+- Moved the native file-locking dependency behind a non-WASM target dependency.
+- Excluded the native file-backed key-provider module from `wasm32` builds; WASM keeps the portable cryptographic core.
+- Changed the repository JavaScript check to invoke Bash explicitly, avoiding dependence on the executable bit preserved by a Git client or upload method.
+- Added a temporary CI formatting-normalization step so native tests can proceed and expose compiler/test failures beyond the initial rustfmt blocker. This does not commit formatted files back to the repository; run `cargo fmt --all` locally and commit the resulting changes before a stable release.
+- No cryptographic algorithm, envelope format, or session protocol change is intended.

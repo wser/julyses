@@ -1,4 +1,4 @@
-# JULYSES v0.9.1 — build and validation status
+# JULYSES v0.9.2 — build and validation status
 
 ## Changes
 
@@ -6,7 +6,7 @@
 - Session frame parsing rejects empty AEAD payloads, all-zero session IDs, and `u64::MAX` sequence values before allocating the payload copy.
 - Added five regression tests for malformed session frames and lock-file symlink rejection (25 Rust tests are now present in source).
 - Added libFuzzer targets for the session frame decoder and envelope inspector.
-- CI matrix covers Ubuntu, Windows, macOS, release tests, Clippy, rustfmt normalization, WASM compile-check, and JS SDK tests.
+- CI matrix covers Ubuntu, Windows, macOS, release tests, Clippy, temporary rustfmt normalization, WASM compile-check, and JS SDK tests.
 - Added a scheduled Rust dependency audit workflow.
 
 ## Validation in authoring environment

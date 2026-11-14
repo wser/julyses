@@ -1,4 +1,4 @@
-# JULYSES API reference — API 1.0 / module 0.9.1
+# JULYSES API reference — API 1.0 / module 0.9.2
 
 ## Canonical exports
 
@@ -58,7 +58,7 @@ JULYSES v0.7.0 retains opaque key handles: `keys.resolveHandle` returns a provid
 
 ## Compatibility
 
-API 1.0 wire namespace remains stable. The module version is 0.9.1. Rust `julyses_core::KeyProvider` supports opaque key creation, HKDF derivation, purpose-bound authenticated wrapping/import, rotation, revocation and provider locking. `EncryptedFileKeyProvider` persists an encrypted key catalogue under an externally supplied master key. Rust `julyses_core::SessionProvider` exposes the PSK reference session implementation, and `SecurePacket` provides bounded `JSP1` transport framing.
+API 1.0 wire namespace remains stable. The module version is 0.9.2. Rust `julyses_core::KeyProvider` supports opaque key creation, HKDF derivation, purpose-bound authenticated wrapping/import, rotation, revocation and provider locking. `EncryptedFileKeyProvider` persists an encrypted key catalogue under an externally supplied master key. Rust `julyses_core::SessionProvider` exposes the PSK reference session implementation, and `SecurePacket` provides bounded `JSP1` transport framing.
 
 
 ## Native key store and session transport (v0.7.0)
@@ -66,6 +66,6 @@ API 1.0 wire namespace remains stable. The module version is 0.9.1. Rust `julyse
 Rust `EncryptedFileKeyProvider` stores the key catalogue encrypted under an externally supplied 256-bit master key. `NativeMasterKeySource` can connect an OS keystore adapter; hardware-backed non-exportable providers should implement `KeyProvider` directly. New key envelopes use `JYK2`; wrapped-key envelopes use `JWK2`. Rust `SecurePacket` supports bounded `JSP1` frame encoding and decoding.
 
 
-## Native key-store hardening (v0.9.1)
+## Native key-store hardening (v0.9.2)
 
 `EncryptedFileKeyProvider` now uses an OS advisory lock file (`<catalogue>.lock`) around initialization and each load/operation/persist transaction. Lock acquisition is bounded to five seconds and returns `StorageBusy` on contention. Catalogue and lock paths reject symlinks and non-regular files at open time. Windows replacement uses `MoveFileExW` with replace-existing and write-through flags; Unix uses same-filesystem rename. These controls coordinate cooperating JULYSES processes; they do not defend against a malicious same-user process with write access to the parent directory.

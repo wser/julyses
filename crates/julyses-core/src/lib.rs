@@ -8,8 +8,10 @@ use sha2::Sha256;
 use thiserror::Error;
 use zeroize::{Zeroize, Zeroizing};
 
+#[cfg(not(target_arch = "wasm32"))]
 pub mod key_provider;
 pub mod session;
+#[cfg(not(target_arch = "wasm32"))]
 pub use key_provider::{EncryptedFileKeyProvider, KeyMetadata, KeyProvider, MemoryKeyProvider, NativeMasterKeySource};
 pub use session::{generate_session_id, PskSessionProvider, SecurePacket, SecureSession, SessionConfig, SessionProvider, SessionRole};
 

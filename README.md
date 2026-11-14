@@ -6,7 +6,7 @@
 
 The product is always written **JULYSES**. Public JavaScript identifiers are `createJULYSES`, `JULYSESError`, `JULYSES_API_VERSION` and `JULYSES_MODULE_VERSION`. Rust crate names are `julyses-core` and `julyses-wasm` (Cargo package names are lowercase). Protocol identifiers use the `JULYSES/...` namespace. The package name is `julyses-module-sdk`.
 
-## v0.9.1 capabilities
+## v0.9.2 capabilities
 
 - `codec`: authenticated encrypt/decrypt and JSON serialization.
 - `crypto provider`: concrete Web Crypto implementation using AES-256-GCM and authenticated context binding.
@@ -55,7 +55,7 @@ Run:
 
 ```sh
 cd sdk && npm test
-./scripts/check-js.sh
+bash scripts/check-js.sh
 ```
 
 The v0.7 SDK tests exercise real Web Crypto AES-GCM and HKDF streaming, including opaque non-extractable key handles. Rust unit tests have been added for encrypted native key-store persistence, wrapped-key re-binding, purpose binding and PSK session packet framing, but could not be executed here because `cargo`/`rustc` are absent. The PSK session provider is not a forward-secret network handshake. Rust/WASM compilation, cross-language vectors, fuzzing, OS-native key-provider integration, a reviewed Noise/HPKE session provider and independent security review remain outstanding. See `docs/BUILD-STATUS.md`, `docs/RUST-TEST-STATUS.md`, `docs/NATIVE-CORE.md`, `docs/KEY-PROVIDER.md` and `docs/SESSION-PROVIDER.md`.
@@ -73,3 +73,8 @@ This release continues the native security core in Rust. It adds cross-process k
 This release adds final-component symlink/reparse-point defenses for the encrypted key catalogue and lock file, stricter `JSP1` packet validation, parser fuzz targets, cross-platform GitHub Actions, a scheduled Rust dependency audit, and public security-disclosure guidance.
 
 Rust code still requires execution on the included CI runners; the authoring environment did not have a Rust toolchain. See `docs/BUILD-STATUS.md` and `docs/CI-TESTING.md`.
+
+
+### v0.9.2 CI remediation
+
+This test candidate isolates the native file-locking provider from `wasm32` builds and invokes the repository JavaScript validation script through Bash. The CI workflow temporarily normalizes Rust formatting in the runner before running the strict formatting check and native tests. This is a diagnostic workaround only: it does not update the checked-in source tree. Run `cargo fmt --all` and commit the formatted Rust files before treating formatting as a repository release gate.

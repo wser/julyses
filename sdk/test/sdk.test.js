@@ -130,7 +130,7 @@ test('session facade enforces sequence replay protection and closes handles', as
 test('JULYSES branding and API version are canonical', async () => {
   const { JULYSES_API_VERSION, JULYSES_MODULE_VERSION } = await import('../src/index.js');
   assert.equal(JULYSES_API_VERSION, '1.0');
-  assert.equal(JULYSES_MODULE_VERSION, '0.9.1');
+  assert.equal(JULYSES_MODULE_VERSION, '0.9.2');
   assert.equal(typeof createJULYSES, 'function');
 });
 
@@ -273,7 +273,7 @@ test('JULYSES digest provider verifies SHA-256 and detects changed data', async 
 
 test('canonical branding is enforced in module metadata', async () => {
   const { JULYSES_MODULE_VERSION } = await import('../src/index.js');
-  assert.equal(JULYSES_MODULE_VERSION, '0.9.1');
+  assert.equal(JULYSES_MODULE_VERSION, '0.9.2');
 });
 
 

@@ -5,7 +5,7 @@
  */
 
 export const JULYSES_API_VERSION = '1.0';
-export const JULYSES_MODULE_VERSION = '0.9.1';
+export const JULYSES_MODULE_VERSION = '0.9.2';
 
 export { createWebCryptoProvider, createWebCryptoDigestProvider, createWebCryptoKeyProvider } from './webcrypto-provider.js';
 
