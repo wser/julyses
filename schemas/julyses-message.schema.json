@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://julyses.invalid/schema/message-v1.json",
+  "title": "JULYSES protected message metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "messageId", "channelId", "segment", "keyRef", "envelope"],
+  "properties": {
+    "protocol": { "const": "JULYSES/1" },
+    "messageId": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "channelId": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "segment": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "keyRef": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "contentType": { "type": "string", "maxLength": 128 },
+    "envelope": { "type": "string", "contentEncoding": "base64url" }
+  }
+}

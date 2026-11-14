@@ -1,0 +1,21 @@
+{
+  "name": "julyses-module-sdk",
+  "version": "0.9.1",
+  "private": true,
+  "type": "module",
+  "description": "Embeddable, application-agnostic JULYSES security module SDK",
+  "exports": {
+    ".": "./src/index.js",
+    "./types": "./src/index.d.ts",
+    "./wasm-provider": "./src/wasm-provider.js",
+    "./webcrypto-provider": "./src/webcrypto-provider.js",
+    "./webcrypto-key-provider": "./src/webcrypto-provider.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check src/webcrypto-provider.js && node --check test/sdk.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

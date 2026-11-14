@@ -1,0 +1,22 @@
+name: JULYSES parser fuzz smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nightly Rust and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo +nightly install cargo-fuzz --locked
+      - name: Fuzz secure packet parser
+        run: cargo +nightly fuzz run --manifest-path fuzz/Cargo.toml secure_packet_decode -- -max_total_time=60
+      - name: Fuzz envelope inspector
+        run: cargo +nightly fuzz run --manifest-path fuzz/Cargo.toml envelope_inspect -- -max_total_time=60

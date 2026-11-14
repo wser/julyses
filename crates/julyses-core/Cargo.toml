@@ -1,0 +1,18 @@
+[package]
+name = "julyses-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aes-gcm.workspace = true
+argon2.workspace = true
+getrandom.workspace = true
+zeroize.workspace = true
+thiserror.workspace = true
+hkdf.workspace = true
+sha2.workspace = true
+fs2.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true

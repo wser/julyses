@@ -1,0 +1,80 @@
+name: JULYSES Rust and SDK CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: julyses-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Native checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust components
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Enforce Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Run Rust tests (debug)
+        run: cargo test --workspace --all-targets
+      - name: Run Clippy with warnings denied
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run Rust tests (release)
+        run: cargo test --workspace --release
+
+  wasm:
+    name: WebAssembly compile check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust and WASM target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Compile WASM adapter
+        run: cargo check -p julyses-wasm --target wasm32-unknown-unknown
+
+  sdk:
+    name: JavaScript SDK checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify JavaScript syntax
+        run: npm run check --prefix sdk
+      - name: Run SDK tests
+        run: npm test --prefix sdk
+      - name: Run repository JavaScript checks
+        run: ./scripts/check-js.sh
+
+  package-integrity:
+    name: Source package integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON schema and package metadata
+        run: |
+          python -m json.tool schemas/julyses-message.schema.json > /dev/null
+          node -e "const p=require('./sdk/package.json'); if (p.version !== '0.9.1') process.exit(1)"

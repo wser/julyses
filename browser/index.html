@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self';">
+  <title>JULYSES Secure Engine v0.4</title><link rel="stylesheet" href="style.css">
+</head>
+<body><main class="shell">
+  <header><div class="mark">JY</div><div><p class="eyebrow">JUST UNIVERSALLY LOCAL YET SECURE ENCRYPTED SOLUTION</p><h1>JULYSES</h1><p class="muted">Application-independent local security engine · WASM proof of concept</p></div><span class="version">v0.4.0</span></header>
+  <section class="notice"><strong>Prototype — not for production data</strong><p>Demonstracija JULYSES envelope v1: Argon2id + AES-256-GCM, uz kontekst aplikacije kao autentificirani dodatni podatak. Ne šalje podatke na udaljeni poslužitelj i ne koristi trajnu pohranu preglednika. Kriptografska implementacija još nije prošla build i neovisnu provjeru.</p></section>
+  <section class="panel"><h2>Test kriptiranja</h2>
+    <label for="plaintext">Testni sadržaj</label><textarea id="plaintext" rows="5" placeholder="Unesi testni sadržaj…"></textarea>
+    <label for="password">Lozinka</label><input id="password" type="password" autocomplete="off" spellcheck="false">
+    <div class="actions"><button id="encrypt" class="primary">Kriptiraj i preuzmi .jyses</button><label class="file-button">Učitaj .jyses<input id="file" type="file" accept=".jyses,application/octet-stream"></label><button id="decrypt">Dekriptiraj</button><button id="lock" class="secondary">Zaključaj</button></div>
+  </section>
+  <section class="panel"><h2>Rezultat dekripcije</h2><textarea id="result" rows="5" readonly placeholder="Rezultat se prikazuje nakon uspješne autentifikacije."></textarea></section>
+  <p id="status" role="status" aria-live="polite">Inicijalizacija…</p>
+  <footer>Local-first · No telemetry · No remote API · No persistent browser storage</footer>
+</main><script type="module" src="demo.js"></script></body></html>

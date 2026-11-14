@@ -1,0 +1,4 @@
+/target/
+/browser/pkg/
+*.wasm
+*.map

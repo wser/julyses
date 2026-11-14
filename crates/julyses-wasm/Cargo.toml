@@ -1,0 +1,13 @@
+[package]
+name = "julyses-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+julyses-core = { path = "../julyses-core" }
+wasm-bindgen.workspace = true
+zeroize.workspace = true
