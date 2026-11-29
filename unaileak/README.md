@@ -1,7 +1,7 @@
 # Unaileak — isolated integration area
 
 **Integration target:** Unaileak v0.10.4-dev  
-**Status:** structure and CI scaffold only; application source has not yet been imported.
+**Status:** scaffold committed; v0.10.4-dev source archive located and checksum-verified, but its 89 files are not yet committed. See [IMPORT-MANIFEST.md](source/IMPORT-MANIFEST.md).
 
 This directory is intentionally independent from the JULYSES Rust workspace. Unaileak is a standalone Go application and must remain a separately versioned project with its own module, dependency graph, tests, build pipeline and release artifacts.
 
