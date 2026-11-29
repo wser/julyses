@@ -2,7 +2,13 @@ name: JULYSES Rust and SDK CI
 
 on:
   push:
+    paths-ignore:
+      - "unaileak/**"
+      - ".github/workflows/unaileak.yml"
   pull_request:
+    paths-ignore:
+      - "unaileak/**"
+      - ".github/workflows/unaileak.yml"
   workflow_dispatch:
 
 permissions:
