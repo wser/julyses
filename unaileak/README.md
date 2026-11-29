@@ -27,3 +27,13 @@ The existing JULYSES Rust and SDK workflow ignores commits that change only `una
 ## Versioning
 
 Use Unaileak-specific tags, for example `unaileak-v0.10.4-dev`. Do not reuse JULYSES release tags.
+
+## Import the verified source archive
+
+A checksum-verifying helper is available at `unaileak/scripts/import-unaileak-v0.10.4.sh`. From a local clone of this branch, run:
+
+```bash
+bash unaileak/scripts/import-unaileak-v0.10.4.sh /path/to/Unaileak-ASAAI-Web-v0.10.4-dev-source.zip
+```
+
+The helper verifies the expected SHA-256, rejects archive paths outside the expected `project/` root, checks the Go module identity and entry points, and copies source and packaging files into the isolated project directories. It does not stage, commit, or push changes; review the resulting diff before committing.
