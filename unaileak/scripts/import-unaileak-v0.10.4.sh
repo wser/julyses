@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Import the checksum-verified Unaileak v0.10.4-dev source archive into this branch.
+# Import the checksum-verified upstream archive for JULYSES ASAAI v0.10.4-dev.
 # Run from the repository root after checking out integration/unaileak-v0.10.4-structure.
 set -euo pipefail
 
@@ -56,9 +56,9 @@ cp "$PROJECT/CHANGELOG-WEB.md" unaileak/CHANGELOG-WEB.md
 cp "$PROJECT/BUILD-VERIFICATION.md" unaileak/UPSTREAM-BUILD-VERIFICATION.md
 
 echo
-echo "Unaileak source import copied and SHA-256 verified."
+echo "JULYSES ASAAI upstream source copied and SHA-256 verified."
 echo "Review the imported files before committing."
 echo
 git status --short
 echo
-echo "Next: inspect the diff, then commit and push this integration branch."
+echo "Upstream identifiers are preserved. Review the diff before committing this staging import."
