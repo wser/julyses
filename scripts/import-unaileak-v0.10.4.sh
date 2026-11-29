@@ -30,6 +30,13 @@ fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+while IFS= read -r entry; do
+  case "$entry" in
+    /*|..|../*|*/../*|*/..) echo "Unsafe archive path: $entry" >&2; exit 6 ;;
+    project/*) ;;
+    *) echo "Unexpected archive root: $entry" >&2; exit 6 ;;
+  esac
+done < <(unzip -Z1 "$ARCHIVE")
 unzip -q "$ARCHIVE" -d "$TMP"
 
 PROJECT="$TMP/project"
@@ -37,7 +44,7 @@ PROJECT="$TMP/project"
 [[ -f "$PROJECT/source/cmd/unaileak/main.go" ]] || { echo "Missing Unaileak entry point" >&2; exit 4; }
 [[ -f "$PROJECT/packaging/BUILD-ALL.sh" ]] || { echo "Missing packaging build script" >&2; exit 4; }
 
-MODULE="$(sed -n 's/^module[[:space:]]\+//p' "$PROJECT/source/go.mod" | head -1)"
+MODULE="$(awk '$1 == "module" { print $2; exit }' "$PROJECT/source/go.mod")"
 [[ "$MODULE" == "unaileak" ]] || { echo "Unexpected Go module: $MODULE" >&2; exit 5; }
 
 mkdir -p unaileak/source unaileak/packaging
