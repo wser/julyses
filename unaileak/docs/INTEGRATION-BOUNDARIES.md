@@ -1,23 +1,31 @@
-# Unaileak / JULYSES integration boundaries
+# JULYSES Core / JULYSES ASAAI integration boundaries
 
 ## Purpose
 
-Define repository boundaries for hosting Unaileak alongside JULYSES without coupling their build systems, release processes or security assumptions.
+Define the repository and runtime boundaries for hosting JULYSES ASAAI alongside JULYSES Core without coupling their build systems, release processes or security assumptions.
+
+## Product boundaries
+
+- **JULYSES** is the umbrella platform and shared architectural namespace.
+- **JULYSES Core** is the embeddable security engine implemented through Rust, WASM and its JavaScript SDK.
+- **JULYSES ASAAI** is the standalone Go application for AI security assessment, assurance and gateway workflows.
+- The current ASAAI source candidate originated as **Unaileak v0.10.4-dev**. Unaileak is a historical/upstream identifier, not the canonical product name.
+- The current `unaileak/` directory is temporary intake staging. The intended canonical destination is `products/asai/`.
 
 ## Repository boundary
 
-- Unaileak lives under `unaileak/`.
-- Its Go module root is `unaileak/source/`.
-- JULYSES remains in the root Cargo workspace and existing SDK directories.
-- The root `Cargo.toml` must not list Unaileak or any Go-related build integration.
-- Unaileak must not import JULYSES Rust crates or the JULYSES JavaScript SDK unless a future, separately reviewed architecture decision explicitly authorizes that dependency.
+- Keep JULYSES Core in its existing root Cargo workspace and SDK locations during this incremental migration.
+- Keep the ASAAI Go module rooted in its own product directory; its eventual canonical root is `products/asai/source/`.
+- The root `Cargo.toml` must not list the ASAAI Go module or any Go-related build integration.
+- JULYSES ASAAI must not import JULYSES Core Rust crates or the JULYSES JavaScript SDK unless a future, separately reviewed architecture decision explicitly authorizes that dependency.
+- Do not claim that a JULYSES Core ↔ ASAAI integration exists until an interface, threat model, implementation and integration tests have been reviewed.
 
 ## CI boundary
 
-- `.github/workflows/unaileak.yml` owns Unaileak validation.
-- `.github/workflows/rust.yml` ignores changes limited to `unaileak/**` and the Unaileak workflow.
-- JULYSES workflows remain active when a commit also modifies JULYSES-owned paths.
-- Both workflows use read-only repository permissions unless a narrowly scoped future task requires otherwise.
+- The dedicated ASAAI workflow owns Go validation. Its current workflow filename and path are transitional and will be renamed with the staging directory in a separate structural commit.
+- The JULYSES Rust/SDK workflow ignores changes limited to the temporary ASAAI staging area and its workflow.
+- JULYSES Core workflows remain active when a commit also modifies Core-owned paths.
+- CI permissions remain read-only unless a narrowly scoped future task requires otherwise.
 
 ## Secrets and public repository handling
 
@@ -27,4 +35,4 @@ Pull-request CI must not receive release-signing secrets. Release signing must b
 
 ## Import and acceptance
 
-The v0.10.4 source archive is a development candidate. Its source-level security review does not prove that the application builds or passes tests. After import, CI must execute the pinned Go toolchain and the checks described in the source release pipeline. No production-readiness or independent-assurance claim is implied by successful CI alone.
+The v0.10.4-dev archive is an upstream development candidate. Its source-level security review does not prove that the application builds or passes tests. After import, CI must execute the pinned Go toolchain and the checks described in the upstream release pipeline. No production-readiness or independent-assurance claim is implied by successful CI alone.
