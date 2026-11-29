@@ -84,6 +84,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Import verified source archive when present
         if: ${{ hashFiles('unaileak/inbox/Unaileak-ASAAI-Web-v0.10.4-dev-source.zip') != '' }}
+        working-directory: .
         shell: bash
         run: |
           set -euo pipefail
