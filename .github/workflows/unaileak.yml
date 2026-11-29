@@ -36,54 +36,76 @@ jobs:
           test -f unaileak/packaging/README.md
           ! grep -Eq 'unaileak' Cargo.toml
           echo "Unaileak remains outside the JULYSES Cargo workspace."
+      - name: Explain pending source import
+        if: ${{ hashFiles('unaileak/source/go.mod') == '' }}
+        run: echo "No Go module is present. Application checks will activate after the approved source import."
 
   go-validation:
     name: Go security and test checks
-    if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: unaileak/source
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned Go toolchain
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
         uses: actions/setup-go@v5
         with:
           go-version: "1.27.4"
           cache: true
           cache-dependency-path: unaileak/source/go.sum
       - name: Enforce exact toolchain
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: |
           test "$(go version | awk '{print $3}')" = "go1.27.4"
           echo "GOTOOLCHAIN=local" >> "$GITHUB_ENV"
       - name: Verify module graph and checksums
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: |
           go mod tidy -diff
           go mod verify
       - name: Verify formatting
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: |
           unformatted="$(gofmt -l cmd internal tools)"
           test -z "$unformatted" || { echo "$unformatted"; exit 1; }
       - name: Run static analysis
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: go vet ./...
       - name: Run unit tests
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: go test -count=1 ./...
       - name: Run race tests
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         env:
           CGO_ENABLED: "1"
         run: go test -race -count=1 ./...
       - name: Install pinned govulncheck
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
       - name: Scan reachable Go vulnerabilities
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: |
           mkdir -p dist
           "$(go env GOPATH)/bin/govulncheck" ./... | tee dist/govulncheck.txt
       - name: Fuzz manifest parser
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: go test -run '^$' -fuzz=FuzzParseManifest -fuzztime=10s ./internal/gateway/
       - name: Fuzz egress connector parser
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: go test -run '^$' -fuzz=FuzzParseConnect -fuzztime=10s ./internal/egress/
       - name: Build and verify reproducibility for supported targets
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         shell: bash
         run: |
           set -euo pipefail
@@ -110,22 +132,16 @@ jobs:
           windows/amd64/unaileak-windows-amd64
           TARGETS
       - name: Generate CycloneDX SBOM
+        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
+        working-directory: unaileak/source
         run: |
           mkdir -p dist
           go list -m -json all | go run ./tools/sbomgen -version v0.10.4-dev > dist/sbom.cdx.json
       - name: Upload validation reports
-        if: always()
+        if: ${{ always() && hashFiles('unaileak/source/go.mod') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: unaileak-ci-reports
           path: unaileak/source/dist/
           if-no-files-found: ignore
           retention-days: 14
-
-  scaffold-only-notice:
-    name: Await application source import
-    if: ${{ hashFiles('unaileak/source/go.mod') == '' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Explain skipped application validation
-        run: echo "No Go module is present yet. Application build, test and security checks are intentionally skipped until the approved source is imported."
