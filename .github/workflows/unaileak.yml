@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Verify isolated project structure
         shell: bash
         run: |
@@ -36,112 +36,136 @@ jobs:
           test -f unaileak/packaging/README.md
           ! grep -Eq 'unaileak' Cargo.toml
           echo "Unaileak remains outside the JULYSES Cargo workspace."
-      - name: Explain pending source import
-        if: ${{ hashFiles('unaileak/source/go.mod') == '' }}
-        run: echo "No Go module is present. Application checks will activate after the approved source import."
+
+  source-pending:
+    name: Application source not imported
+    if: ${{ hashFiles('unaileak/source/go.mod') == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark application checks as pending
+        run: |
+          echo "::warning::Unaileak source archive has not yet been imported."
+          echo "Only the repository boundary is validated. Go build, tests and security scans are not executed."
 
   go-validation:
     name: Go security and test checks
+    if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: unaileak/source
+    env:
+      GOTOOLCHAIN: local
+      SOURCE_DATE_EPOCH: "1700000000"
+      CGO_ENABLED: "0"
+      VERSION: "v0.10.4-dev"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Install pinned Go toolchain
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
         with:
           go-version: "1.27.4"
           cache: true
           cache-dependency-path: unaileak/source/go.sum
-      - name: Enforce exact toolchain
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
+      - name: Enforce exact Go toolchain
         run: |
           test "$(go version | awk '{print $3}')" = "go1.27.4"
-          echo "GOTOOLCHAIN=local" >> "$GITHUB_ENV"
+          test "$(go env GOTOOLCHAIN)" = "local"
       - name: Verify module graph and checksums
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
         run: |
           go mod tidy -diff
           go mod verify
-      - name: Verify formatting
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
+      - name: Verify Go formatting
         run: |
           unformatted="$(gofmt -l cmd internal tools)"
           test -z "$unformatted" || { echo "$unformatted"; exit 1; }
       - name: Run static analysis
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
         run: go vet ./...
       - name: Run unit tests
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
         run: go test -count=1 ./...
       - name: Run race tests
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
         env:
           CGO_ENABLED: "1"
         run: go test -race -count=1 ./...
-      - name: Install pinned govulncheck
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
-        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
-      - name: Scan reachable Go vulnerabilities
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
-        run: |
-          mkdir -p dist
-          "$(go env GOPATH)/bin/govulncheck" ./... | tee dist/govulncheck.txt
       - name: Fuzz manifest parser
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
         run: go test -run '^$' -fuzz=FuzzParseManifest -fuzztime=10s ./internal/gateway/
       - name: Fuzz egress connector parser
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
         run: go test -run '^$' -fuzz=FuzzParseConnect -fuzztime=10s ./internal/egress/
+      - name: Sandbox capability self-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          go build -o "$RUNNER_TEMP/unaileak-host" ./cmd/unaileak
+          set +e
+          "$RUNNER_TEMP/unaileak-host" sandbox-check
+          result=$?
+          set -e
+          if [[ "$result" -ne 0 && "$result" -ne 3 ]]; then
+            echo "Unexpected sandbox-check exit code: $result"
+            exit "$result"
+          fi
+          echo "Sandbox self-test completed with documented result: $result"
       - name: Build and verify reproducibility for supported targets
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
         shell: bash
         run: |
           set -euo pipefail
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           mkdir -p dist
-          version="v0.10.4-dev"
-          ldflags="-s -w -buildid= -X main.Version=${version}"
-          while IFS='/' read -r os arch appname; do
-            adaptername="${appname/unaileak/adapterctl}"
-            [[ "$os" != "windows" ]] || { appname="${appname}.exe"; adaptername="${adaptername}.exe"; }
-            for pair in "cmd/unaileak:$appname" "cmd/adapterctl:$adaptername"; do
-              package="${pair%%:*}"
-              filename="${pair#*:}"
-              GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -ldflags "$ldflags" -o "dist/$filename" "./$package"
-              GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -ldflags "$ldflags" -o "$tmp/$filename" "./$package"
-              cmp "dist/$filename" "$tmp/$filename"
+          ldflags="-s -w -buildid= -X main.Version=${VERSION}"
+          for target in \
+            linux/amd64/unaileak-linux-amd64 \
+            linux/arm64/unaileak-linux-arm64 \
+            darwin/amd64/unaileak-macos-amd64 \
+            darwin/arm64/unaileak-macos-arm64 \
+            windows/amd64/unaileak-windows-amd64.exe; do
+            os="${target%%/*}"
+            rest="${target#*/}"
+            arch="${rest%%/*}"
+            name="${rest#*/}"
+            adapter_name="$(printf '%s' "$name" | sed 's/^unaileak/adapterctl/')"
+            for item in "cmd/unaileak:$name" "cmd/adapterctl:$adapter_name"; do
+              package="${item%%:*}"
+              output="${item#*:}"
+              GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "$ldflags" -o "dist/$output" "./$package"
+              GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "$ldflags" -o "$tmp/$output" "./$package"
+              cmp "dist/$output" "$tmp/$output"
             done
-          done <<'TARGETS'
-          linux/amd64/unaileak-linux-amd64
-          linux/arm64/unaileak-linux-arm64
-          darwin/amd64/unaileak-macos-amd64
-          darwin/arm64/unaileak-macos-arm64
-          windows/amd64/unaileak-windows-amd64
-          TARGETS
+          done
       - name: Generate CycloneDX SBOM
-        if: ${{ hashFiles('unaileak/source/go.mod') != '' }}
-        working-directory: unaileak/source
+        run: go list -m -json all | go run ./tools/sbomgen -version "$VERSION" > dist/sbom.cdx.json
+      - name: Install pinned govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - name: Verify govulncheck version
+        run: govulncheck -version 2>&1 | grep -F "v1.10.0"
+      - name: Scan reachable Go vulnerabilities
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
-          go list -m -json all | go run ./tools/sbomgen -version v0.10.4-dev > dist/sbom.cdx.json
-      - name: Upload validation reports
-        if: ${{ always() && hashFiles('unaileak/source/go.mod') != '' }}
-        uses: actions/upload-artifact@v4
+          govulncheck ./... 2>&1 | tee dist/govulncheck.txt
+      - name: Write unsigned CI metadata and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "version=$VERSION"
+            echo "go=$(go version | awk '{print $3}')"
+            echo "govulncheck=v1.10.0"
+            echo "source_revision=$GITHUB_SHA"
+            echo "source_date_epoch=$SOURCE_DATE_EPOCH"
+            echo "release_signature=not-generated-by-ci"
+          } > dist/RELEASE-METADATA.txt
+          (
+            cd dist
+            find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | LC_ALL=C sort | while read -r f; do sha256sum "$f"; done > SHA256SUMS
+          )
+      - name: Upload CI evidence (unsigned)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: unaileak-ci-reports
+          name: unaileak-v0.10.4-ci-evidence
           path: unaileak/source/dist/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
