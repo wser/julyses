@@ -12,7 +12,7 @@
 
 ## Not performed
 
-- No Unaileak application source files have been added.
+- The v0.10.4-dev source archive has been checksum-verified and inspected, but its 89 files have not yet been committed into this branch.
 - No `go.mod` or `go.sum` has been added.
 - No Go tests, race tests, fuzz tests, vulnerability scans, cross-builds or reproducibility checks have been executed by this scaffold.
 - No SBOM, release binaries or signatures have been generated.
