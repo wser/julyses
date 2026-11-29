@@ -1,6 +1,6 @@
-# Unaileak source archive inbox
+# JULYSES ASAAI — upstream source archive intake
 
-Upload the verified source archive to this directory using the GitHub web interface.
+Upload the verified upstream Unaileak source archive to this temporary intake directory using the GitHub web interface.
 
 **Required filename**
 
@@ -10,8 +10,10 @@ Upload the verified source archive to this directory using the GitHub web interf
 
 `d2233ac1f306f33f1526f45e21b056f59e3c480f3482b5f8e8732f459295cf06`
 
-The archive is approximately 218 KiB, comfortably below GitHub's 25 MiB browser-upload limit. The Unaileak workflow will verify the checksum, validate the archive paths, extract the source into the runner workspace, and then run the Go validation pipeline.
+The archive is approximately 218 KiB, comfortably below GitHub's 25 MiB browser-upload limit. The current workflow will verify the checksum, validate archive paths, extract the source into the runner workspace, and run the Go validation pipeline when the module is present.
 
-Do not upload credentials, signing keys, real customer data, confidential documents, or production secrets. This repository is public.
+Do not upload credentials, signing keys, real customer data, confidential documents or production secrets. This repository is public.
 
-After upload, check the Actions run named **Unaileak CI**. A successful archive verification only means the archive was accepted; the Go tests, vulnerability scan, fuzz checks, cross-builds and SBOM steps must also pass before considering the source validated.
+After upload, check the Actions run named **JULYSES ASAAI CI**. Archive verification only confirms the source package's identity and integrity; Go tests, vulnerability scans, fuzz checks, cross-builds and SBOM steps must also pass before considering the candidate validated.
+
+The directory and workflow path are temporary staging names. The intended canonical product location is `products/asai/`.
